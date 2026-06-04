@@ -495,6 +495,16 @@ h2 {
 }
 .free-input:focus { border-color:var(--gold); box-shadow:0 0 20px rgba(255,215,0,0.3); }
 
+/* Remove setas padrões do input number */
+.free-input::-webkit-outer-spin-button,
+.free-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.free-input[type=number] {
+  -moz-appearance: textfield;
+}
+
 .stars-display { font-size:52px; letter-spacing:8px; margin:10px 0; }
 .level-chip {
   display:inline-block;
@@ -619,7 +629,7 @@ h2 {
 
       <div class="options-grid" id="optGrid"></div>
       <div id="inputArea" style="display:none;text-align:center;">
-        <input class="free-input" id="freeNum" type="number" min="0" max="999" placeholder="?">
+        <input class="free-input" id="freeNum" type="text" inputmode="numeric" pattern="[0-8]*" placeholder="?" onkeydown="if(event.key==='Enter')checkFree()">
         <button class="btn btn-gold" onclick="checkFree()" style="margin-top:14px;">Confirmar ✅</button>
       </div>
       <div class="feedback" id="fbBox"></div>
@@ -645,7 +655,7 @@ h2 {
     <div class="card">
       <span class="mascot">👑</span>
       <h1>Lendário!</h1>
-      <p class="sub">Você conquistou todos os 8 mundos, <span id="victName"></span>!</p>
+      <p class="sub">Você conquistou todos os 8 worlds, <span id="victName"></span>!</p>
       <div class="stars-display">⭐⭐⭐⭐⭐</div>
       <div id="victStats" style="width:100%;margin:12px 0;"></div>
       <div class="narrator">
@@ -667,7 +677,7 @@ h2 {
       <div class="stat-row"><span class="stat-label">🏆 Tipos</span><span class="stat-val" style="font-size:16px;">Contar, +, −, ×, comparar</span></div>
       <div class="narrator" style="margin-top:16px;">
         <span class="face">🧙‍♂️</span>
-        <p>Toque na resposta certa! Sem pressa — pense com calma! 😊</p>
+        <p>Toque na resposta certa ou digite no campo mágico! Sem pressa — pense com calma! 😊</p>
       </div>
       <button class="btn btn-gold" onclick="goScreen('screen-intro')">← Voltar</button>
     </div>
@@ -679,31 +689,17 @@ h2 {
 
 <script>
 /* ══ CONFIGURAÇÃO DA MÚSICA DO YOUTUBE ══ */
-const VIDEO_ID = 'b0F4Ptxs1Oc'; // ID extraído do seu link
+const VIDEO_ID = 'b0F4Ptxs1Oc'; 
 let ytPlayer;
 let musicOn = false;
 
-// Esta função é chamada automaticamente pela API do YouTube assim que carregar
 function onYouTubeIframeAPIReady() {
   ytPlayer = new YT.Player('ytPlayerHidden', {
-    height: '1',
-    width: '1',
-    videoId: VIDEO_ID,
+    height: '1', width: '1', videoId: VIDEO_ID,
     playerVars: {
-      'autoplay': 0,
-      'loop': 1,
-      'playlist': VIDEO_ID, // Necessário para fazer o loop funcionar no YT
-      'controls': 0,
-      'disablekb': 1
-    },
-    events: {
-      'onReady': onPlayerReady
+      'autoplay': 0, 'loop': 1, 'playlist': VIDEO_ID, 'controls': 0, 'disablekb': 1
     }
   });
-}
-
-function onPlayerReady(event) {
-  // O player carregou com sucesso e está pronto em segundo plano.
 }
 
 function toggleMusic() {
@@ -711,42 +707,34 @@ function toggleMusic() {
     alert('O áudio ainda está carregando, tente novamente em instantes!');
     return;
   }
-
   const musicBtn = document.getElementById('musicBtn');
   if (musicOn) {
-    ytPlayer.pauseVideo();
-    musicOn = false;
-    musicBtn.textContent = '🎵';
-    musicBtn.classList.remove('playing');
+    ytPlayer.pauseVideo(); musicOn = false;
+    musicBtn.textContent = '🎵'; musicBtn.classList.remove('playing');
   } else {
-    ytPlayer.playVideo();
-    musicOn = true;
-    musicBtn.textContent = '🔊';
-    musicBtn.classList.add('playing');
+    ytPlayer.playVideo(); musicOn = true;
+    musicBtn.textContent = '🔊'; musicBtn.classList.add('playing');
   }
 }
 
 /* ══ MUNDOS — 8 FASES COMPLETAS ══ */
 const WORLDS = [
-  { id:0, name:'Floresta Contagem', emoji:'🌳', type:'count',   color:'#4ADE80', story:'Os animais da floresta mágica se perderam! Conta-os para que possam voltar para casa.', narr:'Conta os animais um por um! Olha bem!',               req:null, diff:1 },
-  { id:1, name:'Castelo da Adição', emoji:'🏰', type:'add',      color:'#60A5FA', story:'O Rei precisa de ajuda para contar suas moedas de ouro. Some tudo para ele!',              narr:'Junte os números e descubra o total!',                           req:0,    diff:1 },
-  { id:2, name:'Lago Subtração',    emoji:'🌊', type:'sub',      color:'#00F5D4', story:'Os peixes do lago encantado foram embora. Descubra quantos ficaram para trás.',            narr:'Tire o segundo número do primeiro!',                             req:1,    diff:1 },
-  { id:3, name:'Montanha Comparar', emoji:'⛰️', type:'compare', color:'#C084FC', story:'O dragão da montanha desafia você! Compare os números e mostre que é mais esperto.',      narr:'Qual é maior? Qual é menor? Ou são iguais?',                    req:2,    diff:1 },
-  { id:4, name:'Vale Adição II',    emoji:'🌅', type:'add2',    color:'#FFA500', story:'O vale dourado tem somas maiores. Você está pronto para números mais difíceis?',           narr:'Agora os números são maiores. Concentre-se!',                   req:3,    diff:2 },
-  { id:5, name:'Caverna Subtração', emoji:'🦇', type:'sub2',    color:'#F87171', story:'Na caverna misteriosa, os números são maiores. Subtraia e ilumine as trevas!',             narr:'Cuidado com os números maiores. Pense bem!',                    req:4,    diff:2 },
-  { id:6, name:'Torre Multiplicar', emoji:'🗼', type:'mult',    color:'#FFD700', story:'A torre mágica ensina multiplicação! Aprenda a multiplicar para chegar ao topo.',          narr:'Multiplicar é somar várias vezes. Você consegue!',               req:5,    diff:3 },
-  { id:7, name:'Palácio do Mago',    emoji:'🏯', type:'mixed',   color:'#FF6B9D', story:'O Palácio do Mago tem todos os tipos de desafios juntos. Este é o teste final!',          narr:'Mistura de tudo! Prova que você é o Mago da Matemágica!',      req:6,    diff:3 },
+  { id:0, name:'Floresta Contagem', emoji:'🌳', type:'count',   color:'#4ADE80', story:'Os animais da floresta mágica se perderam! Conte-os para que possam voltar para casa.', narr:'Conte os animais um por um! Olhe bem!', req:null, diff:1, inputType:'grid' },
+  { id:1, name:'Castelo da Adição', emoji:'🏰', type:'add',      color:'#60A5FA', story:'O Rei precisa de ajuda para contar suas moedas de ouro. Some tudo para ele!', narr:'Junte os números e descubra o total!', req:0, diff:1, inputType:'grid' },
+  { id:2, name:'Lago Subtração',    emoji:'🌊', type:'sub',      color:'#00F5D4', story:'Os peixes do lago encantado foram embora. Descubra quantos ficaram para trás.', narr:'Tire o segundo número do primeiro!', req:1, diff:1, inputType:'grid' },
+  { id:3, name:'Montanha Comparar', emoji:'⛰️', type:'compare', color:'#C084FC', story:'O dragão da montanha desafia você! Compare os números e mostre que é mais esperto.', narr:'Qual é maior? Qual é menor? Ou são iguais?', req:2, diff:1, inputType:'grid' },
+  { id:4, name:'Vale Adição II',    emoji:'🌅', type:'add2',    color:'#FFA500', story:'O vale dourado tem somas maiores. Digite a resposta na caixa mágica!', narr:'Agora os números são maiores e você precisa digitar. Concentre-se!', req:3, diff:2, inputType:'write' },
+  { id:5, name:'Caverna Subtração', emoji:'🦇', type:'sub2',    color:'#F87171', story:'Na caverna misteriosa, as subtrações exigem digitação precisa. Ilumine as trevas!', narr:'Cuidado com os números maiores. Digite e confirme!', req:4, diff:2, inputType:'write' },
+  { id:6, name:'Torre Multiplicar', emoji:'🗼', type:'mult',    color:'#FFD700', story:'A torre mágica ensina multiplicação! Escolha a resposta correta nos botões para subir.', narr:'Multiplicar é somar várias vezes. Você consegue!', req:5, diff:3, inputType:'grid' },
+  { id:7, name:'Palácio do Mago',    emoji:'🏯', type:'mixed',   color:'#FF6B9D', story:'O Palácio do Mago mistura desafios de clicar e de digitar. Este é o teste final!', narr:'Mistura de tudo! Prove que você é o Mago da Matemágica!', req:6, diff:3, inputType:'mixed' },
 ];
 
-/* ══ ESTADO ══ */
+/* ══ ESTADO DA SESSÃO ══ */
 const S = {
-  name:'', score:0,
-  done:{},
-  cur: null,
-  lives:3, qi:0, qs:[], wScore:0, wCorrect:0,
+  name:'', score:0, done:{}, cur: null,
+  lives:3, qi:0, qs:[], wScore:0, wCorrect:0, finished:false
 };
 
-/* ══ GERADOR DE QUESTÕES ══ */
 function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
 function shuffle(a){ return [...a].sort(()=>Math.random()-0.5); }
 
@@ -773,52 +761,56 @@ function makeQuestions(type){
   if(type==='count'){
     for(let i=0;i<8;i++){
       const n=rand(2,10);
-      pool.push({kind:'count',emoji:em,count:n,question:`Quanto você vê?`,hint:'Conte um por um!',answer:n,options:makeOpts(n,1,13)});
+      pool.push({kind:'count',emoji:em,count:n,question:`Quanto você vê?`,hint:'Conte um por um!',answer:n,options:makeOpts(n,1,13), currentMode: 'grid'});
     }
   } else if(type==='add'){
     const pairs=[[1,2],[2,3],[3,4],[4,2],[1,5],[3,3],[2,4],[5,1],[4,3],[2,6]];
     pairs.forEach(([a,b])=>{
-      pool.push({kind:'add',question:`${a} + ${b} = ?`,hint:'Some os dois!',answer:a+b,options:makeOpts(a+b,0,12),emoji:'➕'});
+      pool.push({kind:'add',question:`${a} + ${b} = ?`,hint:'Some os dois!',answer:a+b,options:makeOpts(a+b,0,12),emoji:'➕', currentMode: 'grid'});
     });
   } else if(type==='sub'){
     const pairs=[[5,2],[7,3],[9,4],[8,5],[6,1],[10,3],[8,2],[9,6],[7,4],[6,4]];
     pairs.forEach(([a,b])=>{
-      pool.push({kind:'sub',question:`${a} − ${b} = ?`,hint:'Tire o segundo do primeiro!',answer:a-b,options:makeOpts(a-b,0,9),emoji:'➖'});
+      pool.push({kind:'sub',question:`${a} − ${b} = ?`,hint:'Tire o segundo do primeiro!',answer:a-b,options:makeOpts(a-b,0,9),emoji:'➖', currentMode: 'grid'});
     });
   } else if(type==='compare'){
     const pairs=[[3,7],[9,2],[5,5],[1,8],[6,4],[10,3],[7,7],[4,9],[8,5],[2,6]];
     pairs.forEach(([a,b])=>{
       const c=a>b?'>':a<b?'<':'=';
       pool.push({kind:'compare',question:`${a}   ⬜  ${b}`,hint:'Qual símbolo é o certo?',answer:c,
-        options:[{label:'>',value:'>'},{label:'<',value:'<'},{label:'=',value:'='}],emoji:'⚖️'});
+        options:[{label:'>',value:'>'},{label:'<',value:'<'},{label:'=',value:'='}],emoji:'⚖️', currentMode: 'grid'});
     });
   } else if(type==='add2'){
     for(let i=0;i<10;i++){
       const a=rand(5,15),b=rand(5,15);
-      pool.push({kind:'add2',question:`${a} + ${b} = ?`,hint:'Some os dois! Um pouco maior agora.',answer:a+b,options:makeOpts(a+b,5,32),emoji:'➕'});
+      pool.push({kind:'add2',question:`${a} + ${b} = ?`,hint:'Some os dois!',answer:a+b,options:[],emoji:'➕', currentMode: 'write'});
     }
   } else if(type==='sub2'){
     for(let i=0;i<10;i++){
       const a=rand(10,20),b=rand(1,a);
-      pool.push({kind:'sub2',question:`${a} − ${b} = ?`,hint:'Cuidado! Números maiores!',answer:a-b,options:makeOpts(a-b,0,19),emoji:'➖'});
+      pool.push({kind:'sub2',question:`${a} − ${b} = ?`,hint:'Subtraia com atenção!',answer:a-b,options:[],emoji:'➖', currentMode: 'write'});
     }
   } else if(type==='mult'){
     const pairs=[[2,2],[2,3],[2,4],[2,5],[3,3],[3,4],[2,6],[3,5],[4,4],[2,7]];
     pairs.forEach(([a,b])=>{
-      pool.push({kind:'mult',question:`${a} × ${b} = ?`,hint:'Multiplicar é somar várias vezes!',answer:a*b,options:makeOpts(a*b,1,30),emoji:'✖️'});
+      pool.push({kind:'mult',question:`${a} × ${b} = ?`,hint:'Multiplicar é somar várias vezes!',answer:a*b,options:makeOpts(a*b,1,30),emoji:'✖️', currentMode: 'grid'});
     });
   } else if(type==='mixed'){
     const all=['add2','sub2','mult','compare'];
     for(let i=0;i<10;i++){
       const sub=all[i%all.length];
       const subPool=makeQuestions(sub);
-      if(subPool && subPool.length>0) pool.push(subPool[0]);
+      if(subPool && subPool.length>0) {
+        let qItem = Object.assign({}, subPool[0]);
+        qItem.currentMode = (sub==='add2'||sub==='sub2') ? 'write' : 'grid';
+        pool.push(qItem);
+      }
     }
   }
-  return shuffle(pool).slice(0,6);
+  return shuffle(pool).slice(0,5);
 }
 
-/* ══ NAVEGAÇÃO ══ */
+/* ══ FLUXO DE TELAS ══ */
 function goScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el=document.getElementById(id);
@@ -826,10 +818,9 @@ function goScreen(id){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-/* ══ FLUXO ══ */
 function setName(){
   const v=document.getElementById('playerName').value.trim();
-  if(!v){alert('Escreve seu nome primeiro!');return;}
+  if(!v){alert('Escreva seu nome primeiro!');return;}
   S.name=v;
   document.getElementById('mapHello').textContent=`Olá, ${v}! Escolha um mundo para explorar:`;
   document.getElementById('victName').textContent=v;
@@ -837,39 +828,35 @@ function setName(){
   goScreen('screen-map');
 }
 
-/* ══ RENDERIZAR MAPA ══ */
+/* ══ RENDER MAPA ══ */
 function renderMap(){
   const trail=document.getElementById('worldTrail');
   trail.innerHTML='';
   const diffLabel=['','🟢','🟡','🔴'];
-
   const doneIds = new Set(Object.keys(S.done).map(Number));
+  
   let currentId = null;
-  let nextId = null;
   for(let i=0;i<WORLDS.length;i++){
-    const w=WORLDS[i];
-    const locked = w.req !== null && !doneIds.has(w.req);
-    const done   = doneIds.has(w.id);
-    if(!done && !locked){
-      if(currentId===null) currentId=w.id;
-      else if(nextId===null){ nextId=w.id; break; }
+    if(!doneIds.has(WORLDS[i].id)){
+      currentId = WORLDS[i].id;
+      break;
     }
+  }
+  if(currentId === null && WORLDS.length > 0) {
+    currentId = WORLDS[WORLDS.length - 1].id;
   }
 
   WORLDS.forEach((w, idx)=>{
     const done   = doneIds.has(w.id);
     const locked = w.req !== null && !doneIds.has(w.req);
     const isCurrent = w.id === currentId;
-    const isNext    = w.id === nextId;
 
     const stars = done ? (S.done[w.id]||1) : 0;
-    const starsStr = done
-      ? '★'.repeat(stars)+'☆'.repeat(Math.max(0,3-stars))
-      : '○○○';
+    const starsStr = done ? '★'.repeat(stars)+'☆'.repeat(Math.max(0,3-stars)) : '○○○';
     const starColor = done ? '#FFD700' : 'rgba(255,255,255,0.3)';
 
     let stateClass, tagHTML, extraHTML;
-    if(locked){
+    if(locked && !done){
       stateClass='node-locked';
       tagHTML='<span class="node-tag" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);">🔒</span>';
       extraHTML='';
@@ -880,11 +867,7 @@ function renderMap(){
     } else if(isCurrent){
       stateClass='node-current';
       tagHTML='<span class="node-tag tag-current">▶ Jogar</span>';
-      extraHTML=`<button class="node-play-btn" onclick="openWorld(${w.id})">Jogar agora ▶</button>`;
-    } else if(isNext){
-      stateClass='node-next';
-      tagHTML='<span class="node-tag tag-next">⬆ Próximo</span>';
-      extraHTML='<div class="node-next-arrow">Desbloqueie depois!</div>';
+      extraHTML=`<button class="node-play-btn" onclick="openWorld(${w.id})">Jogar ▶</button>`;
     } else {
       stateClass='node-locked';
       tagHTML='<span class="node-tag" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);">🔒</span>';
@@ -896,14 +879,20 @@ function renderMap(){
     node.innerHTML = `
       <span class="node-num">${idx+1}</span>
       ${tagHTML}
-      <div class="node-icon">${locked && !isCurrent ? '🔒' : w.emoji}</div>
+      <div class="node-icon">${locked && !done ? '🔒' : w.emoji}</div>
       <div class="node-label">${w.name}</div>
       <div class="node-diff">${diffLabel[w.diff]||''}</div>
       ${extraHTML}
     `;
-    if(!locked || isCurrent) node.onclick = (e)=>{ if(e.target.classList.contains('node-play-btn')) return; openWorld(w.id); };
+    if(!locked || done || isCurrent) {
+      node.onclick = (e)=>{ 
+        if(e.target.classList.contains('node-play-btn')) return; 
+        openWorld(w.id); 
+      };
+    }
     trail.appendChild(node);
   });
+
   const total=WORLDS.length;
   const doneCount=Object.keys(S.done).length;
   document.getElementById('mapScore').textContent=S.score;
@@ -942,12 +931,13 @@ function startWorld(){
   goScreen('screen-game');
 }
 
-/* ══ QUESTÃO ══ */
+/* ══ CONTROLE DE PERGUNTAS ══ */
 function renderQ(){
   if(S.finished) return;
   const q=S.qs[S.qi];
   if(!q) return;
   const tot=S.qs.length;
+  
   document.getElementById('qNum').textContent=S.qi+1;
   document.getElementById('qTotal').textContent=tot;
   document.getElementById('qProgFill').style.width=(S.qi/tot*100)+'%';
@@ -957,6 +947,7 @@ function renderQ(){
   document.getElementById('fbBox').className='feedback';
   renderLives();
 
+  // Tratamento da área de contagem de objetos visuais
   const objA=document.getElementById('objArea');
   if(q.kind==='count'){
     objA.style.display='flex'; objA.innerHTML='';
@@ -967,34 +958,52 @@ function renderQ(){
     }
   } else { objA.style.display='none'; }
 
-  const narrs=['Olha com atenção! 🔍','Você consegue! 💭','Boa sorte! ✨','Concentre-se! 💪','Respira e pensa! 🌟'];
+  const narrs=['Olhe com atenção! 🔍','Você consegue! 💭','Boa sorte! ✨','Concentre-se! 💪','Respire e pense! 🌟'];
   document.getElementById('narrText').textContent=narrs[S.qi%narrs.length];
 
   const optG=document.getElementById('optGrid');
   const inpA=document.getElementById('inputArea');
-  optG.style.display='grid'; inpA.style.display='none';
-  optG.innerHTML='';
-  (q.options||[]).forEach(opt=>{
-    const b=document.createElement('button');
-    b.className='opt-btn';
-    b.textContent=opt.label;
-    b.onclick=()=>check(opt.value,q.answer,b);
-    optG.appendChild(b);
-  });
+  const freeInputField = document.getElementById('freeNum');
+
+  // Alterna o modo de exibição entre Múltipla Escolha ou Escrita Direta
+  if(q.currentMode === 'write'){
+    optG.style.display='none';
+    inpA.style.display='block';
+    freeInputField.value='';
+    setTimeout(() => freeInputField.focus(), 100);
+  } else {
+    optG.style.display='grid';
+    inpA.style.display='none';
+    optG.innerHTML='';
+    (q.options||[]).forEach(opt=>{
+      const b=document.createElement('button');
+      b.className='opt-btn';
+      b.textContent=opt.label;
+      b.onclick=()=>check(opt.value, q.answer, b);
+      optG.appendChild(b);
+    });
+  }
 }
 
-function check(chosen,correct,btn){
+function check(chosen, correct, btn){
   if(S.finished) return;
+  
+  // Bloqueia interações durante o feedback
   document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
-  const ok=String(chosen)===String(correct);
+  const confirmBtn = document.querySelector('#inputArea .btn');
+  if(confirmBtn) confirmBtn.disabled = true;
+
+  const ok = String(chosen).trim().toLowerCase() === String(correct).trim().toLowerCase();
+  
   if(ok){
-    btn&&btn.classList.add('correct');
+    if(btn) btn.classList.add('correct');
     showFB(true);
     S.wScore+=10; S.score+=10; S.wCorrect++;
     document.getElementById('gmScore').textContent=S.score;
     if(S.wCorrect>=4) confetti();
   } else {
-    btn&&btn.classList.add('wrong');
+    if(btn) btn.classList.add('wrong');
+    // Destaca o botão certo em caso de erro na múltipla escolha
     document.querySelectorAll('.opt-btn').forEach(b=>{
       if(b.textContent===String(correct)) b.classList.add('correct');
     });
@@ -1003,19 +1012,25 @@ function check(chosen,correct,btn){
     renderLives();
     if(S.lives<=0){
       S.finished=true;
-      setTimeout(()=>endWorld(false),1900);
+      setTimeout(()=>endWorld(false),1700);
       return;
     }
   }
-  setTimeout(nextQ,1700);
+  setTimeout(nextQ, 1700);
 }
 
 function checkFree(){
-  const v=parseInt(document.getElementById('freeNum').value);
-  check(v,S.qs[S.qi].answer,null);
+  const inputEl = document.getElementById('freeNum');
+  const v = inputEl.value.trim();
+  if(v === ""){ alert('Por favor, digite uma resposta!'); return; }
+  check(v, S.qs[S.qi].answer, null);
 }
 
 function nextQ(){
+  // Reativa botões de confirmação de input escrito
+  const confirmBtn = document.querySelector('#inputArea .btn');
+  if(confirmBtn) confirmBtn.disabled = false;
+
   if(S.finished) return;
   S.qi++;
   if(S.qi>=S.qs.length){
@@ -1033,7 +1048,7 @@ function showFB(ok){
     fb.textContent=m[Math.floor(Math.random()*m.length)];
     fb.className='feedback show ok';
   } else {
-    const m=['Ops! Tente mais! 💪','Quase! Continue! 🔄','Não foi dessa vez! 😊'];
+    const m=['Ops! Quase lá! 💪','Não desanime! Continue! 🔄','Erros geram aprendizado! 😊'];
     fb.textContent=m[Math.floor(Math.random()*m.length)];
     fb.className='feedback show nok';
   }
@@ -1044,14 +1059,15 @@ function renderLives(){
     Array.from({length:3},(_,i)=>i<S.lives?'❤️':'🖤').join('');
 }
 
-/* ══ FIM DO MUNDO ══ */
+/* ══ FINALIZAÇÃO DO FASETAMENTO ══ */
 function endWorld(won){
   const w=WORLDS.find(x=>x.id===S.cur);
   if(!w) return;
   const total=S.qs.length||1;
   const pct=Math.round(S.wCorrect/total*100);
+  
   let stars=0;
-  if(pct>=90)stars=3; else if(pct>=60)stars=2; else if(pct>=30)stars=1;
+  if(pct>=100) stars=3; else if(pct>=60) stars=2; else if(pct>=20) stars=1;
 
   if(won){
     const prev=S.done[w.id]||0;
@@ -1064,7 +1080,7 @@ function endWorld(won){
 
   document.getElementById('endStats').innerHTML=`
     <div class="stat-row"><span class="stat-label">✅ Acertos</span><span class="stat-val">${S.wCorrect} / ${total}</span></div>
-    <div class="stat-row"><span class="stat-label">⭐ Pontos</span><span class="stat-val">${S.wScore}</span></div>
+    <div class="stat-row"><span class="stat-label">⭐ Pontos da Fase</span><span class="stat-val">${S.wScore}</span></div>
     <div class="stat-row"><span class="stat-label">📊 Aproveitamento</span><span class="stat-val">${pct}%</span></div>
   `;
 
@@ -1077,22 +1093,27 @@ function endWorld(won){
   goScreen('screen-end');
   if(won) confetti();
 
-  if(Object.keys(S.done).length===WORLDS.length){
+  // Verifica se todos os 8 mundos distintos foram guardados como concluídos
+  if(Object.keys(S.done).length===WORLDS.length && won){
     setTimeout(()=>{
       document.getElementById('victStats').innerHTML=`
         <div class="stat-row"><span class="stat-label">⭐ Total de estrelas</span><span class="stat-val">${S.score}</span></div>
-        <div class="stat-row"><span class="stat-label">🌍 Mundos antigos completos</span><span class="stat-val">${WORLDS.length}</span></div>
+        <div class="stat-row"><span class="stat-label">🌍 Mundos Salvos</span><span class="stat-val">${WORLDS.length} / ${WORLDS.length}</span></div>
       `;
       goScreen('screen-victory');
       confetti();
-    },2800);
+    },2200);
   }
 }
 
 function retryWorld(){ openWorld(S.cur); }
-function resetGame(){ Object.assign(S,{name:'',score:0,done:{},cur:null,lives:3,qi:0,qs:[],wScore:0,wCorrect:0,finished:false}); goScreen('screen-intro'); }
+function resetGame(){ 
+  Object.assign(S,{name:'',score:0,done:{},cur:null,lives:3,qi:0,qs:[],wScore:0,wCorrect:0,finished:false}); 
+  document.getElementById('playerName').value = '';
+  goScreen('screen-intro'); 
+}
 
-/* ══ CONFETTI ══ */
+/* ══ ANIMAÇÃO DE CONFETTI ══ */
 function confetti(){
   const L=document.getElementById('confettiLayer');
   const clrs=['#FFD700','#FF6B9D','#00F5D4','#C084FC','#4ADE80','#60A5FA','#F87171','#FFA500'];
@@ -1109,7 +1130,7 @@ function confetti(){
   }
 }
 
-/* ══ CANVAS DE ESTRELAS ══ */
+/* ══ BACKGROUND RENDERER (ESTRELAS) ══ */
 (function(){
   const cv=document.getElementById('starCanvas');
   const cx=cv.getContext('2d');
