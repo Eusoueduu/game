@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemágica ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   🎵 MÚSICA DE FUNDO — INSTRUÇÕES PARA VOCÊ:
+   Para adicionar música, coloque o arquivo de
+   áudio na mesma pasta e edite a linha abaixo:
+   MUSIC_FILE = 'sua-musica.mp3'
+   Formatos aceitos: mp3, ogg, wav
+   ═══════════════════════════════════════════ */
+
+:root {
+  --bg1: #0f0c29;
+  --bg2: #302b63;
+  --bg3: #24243e;
+  --gold: #FFD700;
+  --gold2: #FFA500;
+  --teal: #00F5D4;
+  --pink: #FF6B9D;
+  --purple: #C084FC;
+  --blue: #60A5FA;
+  --green: #4ADE80;
+  --red: #F87171;
+  --white: #F0F4FF;
+  --glass: rgba(255,255,255,0.07);
+  --glass-border: rgba(255,255,255,0.15);
+  --radius: 28px;
+  --font-title: 'Fredoka One', cursive;
+  --font-body: 'Nunito', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+  min-height: 100vh;
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* ── CANVAS DE ESTRELAS ── */
+#starCanvas {
+  position: fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+#confettiLayer {
+  position:fixed;top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;z-index:9999;
+}
+
+/* ── BOTÃO MÚSICA ── */
+#musicBtn {
+  position:fixed;
+  top:14px; right:14px;
+  z-index:1000;
+  background: var(--glass);
+  border: 1.5px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  border-radius: 50%;
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 22px;
+  transition: transform 0.2s, background 0.2s;
+}
+#musicBtn:hover { transform: scale(1.12); background: rgba(255,255,255,0.15); }
+#musicBtn.playing { animation: spin 4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── APP ── */
+#app {
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:20px 16px 40px;
+}
+
+/* ── TELAS ── */
+.screen { display:none; width:100%; max-width:660px; }
+.screen.active {
+  display:flex;flex-direction:column;align-items:center;
+  animation: screenIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes screenIn {
+  from { opacity:0; transform: translateY(40px) scale(0.92); }
+  to   { opacity:1; transform: translateY(0)    scale(1); }
+}
+
+/* ── GLASS CARD ── */
+.card {
+  width:100%;
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  border: 1.5px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 36px 32px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.card::before {
+  content:'';
+  position:absolute;inset:0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+/* ── MASCOTE ── */
+.mascot {
+  font-size: 88px;
+  display:block;
+  margin-bottom:12px;
+  animation: mascotFloat 3s ease-in-out infinite;
+  filter: drop-shadow(0 8px 24px rgba(255,215,0,0.4));
+}
+@keyframes mascotFloat {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-12px) rotate(2deg); }
+}
+
+/* ── TIPOGRAFIA ── */
+h1 {
+  font-family: var(--font-title);
+  font-size: clamp(32px,7vw,56px);
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(255,215,0,0.5);
+  line-height:1.1;
+  margin-bottom:6px;
+  letter-spacing: 0.5px;
+}
+h2 {
+  font-family: var(--font-title);
+  font-size: clamp(22px,5vw,38px);
+  color: var(--white);
+  margin-bottom:14px;
+  letter-spacing:0.5px;
+}
+.sub {
+  font-size:17px;
+  color: rgba(240,244,255,0.65);
+  margin-bottom:24px;
+  line-height:1.55;
+}
+
+/* ── BOTÕES ── */
+.btn {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  letter-spacing: 0.5px;
+  padding: 15px 36px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  width:100%; max-width:340px;
+  margin:7px auto;
+  transition: transform 0.12s, box-shadow 0.12s;
+  position:relative;overflow:hidden;
+}
+.btn::after {
+  content:'';position:absolute;inset:0;
+  background: linear-gradient(180deg,rgba(255,255,255,0.18) 0%,transparent 100%);
+  border-radius:inherit;pointer-events:none;
+}
+.btn:active { transform: scale(0.96); }
+.btn-gold    { background: linear-gradient(135deg,#FFD700,#FF8C00); color:#1a0a00; box-shadow:0 6px 28px rgba(255,165,0,0.45); }
+.btn-teal    { background: linear-gradient(135deg,#00F5D4,#00B4D8); color:#001a18; box-shadow:0 6px 28px rgba(0,245,212,0.35); }
+.btn-pink    { background: linear-gradient(135deg,#FF6B9D,#C84B7A); color:#fff;    box-shadow:0 6px 28px rgba(255,107,157,0.4); }
+.btn-purple  { background: linear-gradient(135deg,#C084FC,#7C3AED); color:#fff;    box-shadow:0 6px 28px rgba(192,132,252,0.4); }
+.btn-green   { background: linear-gradient(135deg,#4ADE80,#16A34A); color:#001a08; box-shadow:0 6px 28px rgba(74,222,128,0.4); }
+.btn-glass   { background: var(--glass); border:1.5px solid var(--glass-border); color:var(--white); backdrop-filter:blur(12px); }
+.btn-glass:hover { background:rgba(255,255,255,0.12); }
+
+/* ── NARRADOR ── */
+.narrator {
+  display:flex;align-items:flex-start;gap:14px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding:16px 18px;
+  margin-bottom:20px;
+  text-align:left;
+}
+.narrator .face { font-size:38px; flex-shrink:0; }
+.narrator p { font-size:16px; color:rgba(240,244,255,0.88); font-weight:700; line-height:1.5; }
+
+/* ── MAPA: GRADE 2×4 ── */
+.worlds-trail {
+  width:100%;
+  display:grid;
+  grid-template-columns: repeat(2,1fr);
+  gap:10px;
+  margin-top:4px;
+}
+
+/* ── Card base ── */
+.world-node {
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 10px 12px;
+  border-radius:20px;
+  border:2px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.04);
+  text-align:center;
+  transition:transform 0.15s, box-shadow 0.15s;
+  overflow:hidden;
+  min-height:130px;
+  justify-content:center;
+}
+
+/* ── ATUAL: brilha em ouro, texto grande, seta "Jogar" ── */
+.world-node.node-current {
+  cursor:pointer;
+  border:2.5px solid var(--gold);
+  background: rgba(255,215,0,0.1);
+  box-shadow: 0 0 0 4px rgba(255,215,0,0.18), 0 8px 32px rgba(255,215,0,0.2);
+  animation: pulse-current 2s ease-in-out infinite;
+}
+.world-node.node-current:active { transform:scale(0.97); }
+@keyframes pulse-current {
+  0%,100%{ box-shadow:0 0 0 4px rgba(255,215,0,0.18), 0 8px 24px rgba(255,215,0,0.15); }
+  50%    { box-shadow:0 0 0 7px rgba(255,215,0,0.28), 0 8px 32px rgba(255,215,0,0.3); }
+}
+
+/* ── PRÓXIMO: destaque em azul suave, seta indicando ── */
+.world-node.node-next {
+  cursor:pointer;
+  border:2px solid rgba(96,165,250,0.5);
+  background:rgba(96,165,250,0.07);
+  box-shadow: 0 0 0 2px rgba(96,165,250,0.12);
+}
+.world-node.node-next:active { transform:scale(0.97); }
+.world-node.node-next:hover  { background:rgba(96,165,250,0.12); }
+
+/* ── CONCLUÍDO: verde discreto ── */
+.world-node.node-done {
+  cursor:pointer;
+  border:2px solid rgba(74,222,128,0.35);
+  background:rgba(74,222,128,0.06);
+}
+.world-node.node-done:active  { transform:scale(0.97); }
+.world-node.node-done:hover   { background:rgba(74,222,128,0.12); }
+
+/* ── BLOQUEADO: acinzentado, sem interação ── */
+.world-node.node-locked {
+  cursor:not-allowed;
+  opacity:0.3;
+  filter:grayscale(0.8);
+}
+
+/* ── Tags no canto ── */
+.node-tag {
+  position:absolute; top:8px; right:8px;
+  font-size:11px; font-family:var(--font-title);
+  padding:3px 8px; border-radius:50px;
+  line-height:1.4; letter-spacing:0.3px;
+}
+.tag-current { background:var(--gold); color:#1a0a00; }
+.tag-next    { background:rgba(96,165,250,0.25); color:var(--blue); border:1px solid rgba(96,165,250,0.4); }
+.tag-done    { background:rgba(74,222,128,0.2);  color:var(--green); border:1px solid rgba(74,222,128,0.35); }
+
+/* ── Número do nível ── */
+.node-num {
+  position:absolute; top:8px; left:10px;
+  font-family:var(--font-title); font-size:12px;
+  color:rgba(255,255,255,0.35);
+}
+
+/* ── Ícone / emoji ── */
+.node-icon { font-size:32px; line-height:1; margin-bottom:5px; }
+.world-node.node-current .node-icon { font-size:38px; }
+
+/* ── Rótulo do nome ── */
+.node-label {
+  font-family:var(--font-title); font-size:13px;
+  color:rgba(240,244,255,0.85);
+  line-height:1.3; margin-bottom:4px;
+}
+.world-node.node-current .node-label { font-size:14px; color:#fff; }
+.world-node.node-locked  .node-label { color:rgba(255,255,255,0.3); }
+
+/* ── Dificuldade ── */
+.node-diff { font-size:11px; color:rgba(255,255,255,0.35); margin-bottom:4px; }
+
+/* ── Estrelas ── */
+.node-stars { font-size:13px; letter-spacing:2px; }
+
+/* ── Botão "Jogar agora" no card atual ── */
+.node-play-btn {
+  margin-top:8px;
+  background:var(--gold);
+  color:#1a0a00;
+  font-family:var(--font-title);
+  font-size:13px;
+  padding:5px 16px;
+  border-radius:50px;
+  border:none; cursor:pointer;
+  letter-spacing:0.3px;
+}
+
+/* ── Seta "próximo" ── */
+.node-next-arrow {
+  margin-top:6px;
+  font-size:13px;
+  color:var(--blue);
+  font-family:var(--font-title);
+  opacity:0.85;
+}
+
+/* ── BADGE SCORE MAPA ── */
+.map-score {
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:20px;
+  flex-wrap:wrap;justify-content:center;
+}
+.badge {
+  padding:8px 20px;
+  border-radius:50px;
+  font-family:var(--font-title);
+  font-size:17px;
+  border:1.5px solid rgba(255,255,255,0.2);
+  backdrop-filter:blur(8px);
+}
+.badge-gold { background:rgba(255,215,0,0.18); color:var(--gold); }
+.badge-teal { background:rgba(0,245,212,0.12); color:var(--teal); }
+
+/* ── PROGRESSO ── */
+.prog-wrap { width:100%; margin:8px 0 16px; }
+.prog-label { display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:5px; }
+.prog-bar {
+  width:100%;height:10px;
+  background:rgba(255,255,255,0.1);
+  border-radius:50px;overflow:hidden;
+}
+.prog-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--gold),var(--pink));
+  border-radius:50px;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 0 10px rgba(255,215,0,0.6);
+}
+
+/* ── HISTÓRIA ── */
+.story-box {
+  background: rgba(192,132,252,0.1);
+  border:1px solid rgba(192,132,252,0.3);
+  border-radius:20px;
+  padding:20px;
+  margin:14px 0;
+  text-align:left;
+}
+.story-box .story-tt { font-family:var(--font-title);font-size:16px;color:var(--purple);margin-bottom:8px; }
+.story-box p { font-size:16px;color:rgba(240,244,255,0.85);line-height:1.6;font-weight:600; }
+
+/* ── TOPBAR JOGO ── */
+.topbar {
+  width:100%;display:flex;align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;gap:8px;
+  flex-wrap:nowrap;
+}
+.lives-row { display:flex;gap:4px;font-size:26px; }
+.gm-badge {
+  padding:6px 14px;
+  border-radius:50px;
+  font-family:var(--font-title);
+  font-size:15px;
+  border:1.5px solid rgba(255,255,255,0.2);
+  backdrop-filter:blur(8px);
+  white-space:nowrap;
+}
+
+/* ── PERGUNTA ── */
+.q-card {
+  background: rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:22px;
+  padding:24px 20px;
+  margin:14px 0;
+  width:100%;
+}
+.q-text {
+  font-family:var(--font-title);
+  font-size: clamp(30px,8vw,58px);
+  color:var(--white);
+  text-shadow: 0 0 30px rgba(255,215,0,0.3);
+  line-height:1.2;
+}
+.q-hint { font-size:14px;color:rgba(255,255,255,0.45);margin-top:8px; }
+
+/* ── OBJETOS (CONTAGEM) ── */
+.objects-box {
+  display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:center;
+  gap:6px;
+  padding:16px;
+  background: rgba(255,255,255,0.04);
+  border-radius:16px;
+  border:1px dashed rgba(255,255,255,0.15);
+  margin:10px 0;
+  min-height:72px;
+  font-size: clamp(26px,6vw,38px);
+  letter-spacing:2px;
+}
+
+/* ── OPÇÕES ── */
+.options-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;width:100%;
+  margin-top:14px;
+}
+.opt-btn {
+  font-family:var(--font-title);
+  font-size: clamp(22px,5.5vw,38px);
+  padding:20px 10px;
+  border-radius:20px;
+  border:2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.07);
+  color:var(--white);
+  cursor:pointer;
+  transition: transform 0.12s, background 0.12s, border-color 0.12s;
+  backdrop-filter:blur(8px);
+}
+.opt-btn:hover:not(:disabled) {
+  background:rgba(255,255,255,0.15);
+  border-color:rgba(255,255,255,0.35);
+  transform:scale(1.04);
+}
+.opt-btn:active:not(:disabled) { transform:scale(0.96); }
+.opt-btn.correct {
+  background: rgba(74,222,128,0.25);
+  border-color:var(--green);
+  color:var(--green);
+  box-shadow:0 0 24px rgba(74,222,128,0.5);
+  animation: correctPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.opt-btn.wrong {
+  background: rgba(248,113,113,0.25);
+  border-color:var(--red);
+  color:var(--red);
+  animation: shake 0.35s;
+}
+@keyframes correctPop { 0%{transform:scale(0.9)} 100%{transform:scale(1)} }
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-8px)}
+  75%{transform:translateX(8px)}
+}
+.opt-btn:disabled { cursor:not-allowed; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  font-family:var(--font-title);
+  font-size:20px;
+  padding:12px 24px;
+  border-radius:50px;
+  margin-top:14px;
+  display:none;
+  text-align:center;
+  letter-spacing:0.5px;
+}
+.feedback.show { display:block; animation: screenIn 0.3s; }
+.feedback.ok  { background:rgba(74,222,128,0.15);border:1px solid var(--green);color:var(--green); }
+.feedback.nok { background:rgba(248,113,113,0.15);border:1px solid var(--red);color:var(--red); }
+
+/* ── STATS ROW ── */
+.stat-row {
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  font-size:17px;
+}
+.stat-row:last-child{border-bottom:none;}
+.stat-label{color:rgba(240,244,255,0.6);font-weight:700;}
+.stat-val{font-family:var(--font-title);font-size:22px;color:var(--gold);}
+
+/* ── CONFETTI ── */
+.c-piece {
+  position:absolute;
+  top:-20px;
+  animation: cFall linear forwards;
+  border-radius:2px;
+}
+@keyframes cFall { to { transform:translateY(110vh) rotate(720deg);opacity:0; } }
+
+/* ── INPUT ── */
+.free-input {
+  font-family:var(--font-title);
+  font-size:38px;
+  text-align:center;
+  width:160px;
+  padding:14px;
+  border-radius:18px;
+  border:2px solid rgba(255,255,255,0.2);
+  background:rgba(255,255,255,0.07);
+  color:var(--white);
+  outline:none;
+  display:block;
+  margin:14px auto 0;
+}
+.free-input:focus { border-color:var(--gold); box-shadow:0 0 20px rgba(255,215,0,0.3); }
+
+/* ── TELA DE VITÓRIA ESTRELAS ── */
+.stars-display { font-size:52px; letter-spacing:8px; margin:10px 0; }
+.level-chip {
+  display:inline-block;
+  padding:6px 18px;
+  border-radius:50px;
+  font-family:var(--font-title);
+  font-size:14px;
+  margin:4px;
+  border:1px solid rgba(255,255,255,0.2);
+}
+
+/* ── RESPONSIVO ── */
+@media(max-width:480px){
+  .options-grid{grid-template-columns:1fr;}
+  .card{padding:20px 14px;}
+  .worlds-trail{gap:8px;}
+  .world-node{padding:12px 8px 10px; min-height:116px;}
+  .node-icon{font-size:26px;}
+  .world-node.node-current .node-icon{font-size:30px;}
+  .node-label{font-size:12px;}
+  .node-stars{font-size:11px;}
+  .node-play-btn{font-size:12px;padding:4px 12px;}
+}
+@media(max-width:360px){
+  .node-label{font-size:11px;}
+  .worlds-trail{gap:6px;}
+  .node-tag{font-size:10px;padding:2px 6px;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div id="confettiLayer"></div>
+
+<!-- ══ BOTÃO MÚSICA ══ -->
+<button id="musicBtn" title="Música" onclick="toggleMusic()">🎵</button>
+
+<!-- ══ ÁUDIO — edite o src para sua música ══ -->
+<audio id="bgMusic" loop preload="none">
+  <!-- ⬇ TROQUE pela URL ou nome do arquivo de música ⬇ -->
+  <!-- <source src="musica.mp3" type="audio/mpeg"> -->
+</audio>
+
+<div id="app">
+
+  <!-- ████ INTRO ████ -->
+  <div class="screen active" id="screen-intro">
+    <div class="card">
+      <span class="mascot">🧙‍♂️</span>
+      <h1>Matemágica!</h1>
+      <p class="sub">Uma jornada encantada pelo mundo dos números ✨</p>
+      <div class="narrator">
+        <span class="face">🧙‍♂️</span>
+        <p>Olá! Eu sou o Mago Mateus. Juntos vamos explorar 8 mundos cheios de desafios matemáticos!</p>
+      </div>
+      <button class="btn btn-gold" onclick="goScreen('screen-name')">▶ Começar Aventura</button>
+      <button class="btn btn-glass" onclick="goScreen('screen-help')" style="margin-top:4px;font-size:16px;padding:11px 24px;">📖 Como Jogar</button>
+    </div>
+  </div>
+
+  <!-- ████ NOME ████ -->
+  <div class="screen" id="screen-name">
+    <div class="card">
+      <span class="mascot">⭐</span>
+      <h2>Qual é o seu nome?</h2>
+      <p class="sub">Escreva aqui para começarmos!</p>
+      <input class="free-input" id="playerName" type="text" placeholder="Meu nome…" maxlength="18" autocomplete="off" style="width:100%;max-width:320px;font-size:26px;" onkeydown="if(event.key==='Enter')setName()">
+      <button class="btn btn-gold" onclick="setName()" style="margin-top:18px;">Esse é meu nome! ✅</button>
+    </div>
+  </div>
+
+  <!-- ████ MAPA ████ -->
+  <div class="screen" id="screen-map">
+    <div class="card" style="padding:28px 20px;">
+      <h2>🗺️ Mapa da Aventura</h2>
+      <p class="sub" id="mapHello" style="margin-bottom:14px;"></p>
+      <div class="map-score">
+        <div class="badge badge-gold">⭐ <span id="mapScore">0</span> estrelas</div>
+        <div class="badge badge-teal">🌍 <span id="mapWorlds">0</span> / <span id="mapTotal">8</span> mundos</div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-label"><span>Progresso total</span><span id="mapPct">0%</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="mapProgFill" style="width:0%"></div></div>
+      </div>
+      <div class="worlds-trail" id="worldTrail"></div>
+    </div>
+  </div>
+
+  <!-- ████ HISTÓRIA ████ -->
+  <div class="screen" id="screen-story">
+    <div class="card">
+      <span class="mascot" id="storyEmoji">🌟</span>
+      <h2 id="storyTitle"></h2>
+      <div id="storyLevelChips" style="margin-bottom:14px;"></div>
+      <div class="story-box">
+        <div class="story-tt">📖 A história…</div>
+        <p id="storyText"></p>
+      </div>
+      <div class="narrator">
+        <span class="face">🧙‍♂️</span>
+        <p id="storyNarr"></p>
+      </div>
+      <button class="btn btn-purple" onclick="startWorld()">Vamos lá! 🚀</button>
+      <button class="btn btn-glass" onclick="goScreen('screen-map')" style="font-size:15px;padding:11px 20px;margin-top:4px;">← Voltar ao mapa</button>
+    </div>
+  </div>
+
+  <!-- ████ JOGO ████ -->
+  <div class="screen" id="screen-game">
+    <div class="topbar">
+      <div class="lives-row" id="livesRow"></div>
+      <div class="gm-badge" id="gmBadge" style="background:rgba(192,132,252,0.15);border-color:rgba(192,132,252,0.35);color:var(--purple);">Mundo</div>
+      <div class="gm-badge" style="background:rgba(255,215,0,0.12);border-color:rgba(255,215,0,0.3);color:var(--gold);">⭐ <span id="gmScore">0</span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:13px;color:rgba(255,255,255,0.45);font-weight:700;">Pergunta <span id="qNum">1</span> de <span id="qTotal">5</span></span>
+        <span id="qTypeIcon" style="font-size:22px;"></span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="qProgFill" style="width:0%"></div></div>
+
+      <div class="narrator" style="margin-top:16px;" id="gameNarr">
+        <span class="face">🧙‍♂️</span>
+        <p id="narrText">Concentre-se!</p>
+      </div>
+
+      <div class="q-card">
+        <div id="objArea" class="objects-box" style="display:none;"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-hint" id="qHint"></div>
+      </div>
+
+      <div class="options-grid" id="optGrid"></div>
+      <div id="inputArea" style="display:none;text-align:center;">
+        <input class="free-input" id="freeNum" type="number" min="0" max="999" placeholder="?">
+        <button class="btn btn-gold" onclick="checkFree()" style="margin-top:14px;">Confirmar ✅</button>
+      </div>
+      <div class="feedback" id="fbBox"></div>
+    </div>
+  </div>
+
+  <!-- ████ FIM DO MUNDO ████ -->
+  <div class="screen" id="screen-end">
+    <div class="card">
+      <span class="mascot" id="endEmoji">🏆</span>
+      <h2 id="endTitle">Parabéns!</h2>
+      <div class="stars-display" id="endStars"></div>
+      <div id="endStats" style="width:100%;margin:8px 0;"></div>
+      <div class="narrator">
+        <span class="face">🧙‍♂️</span>
+        <p id="endNarr"></p>
+      </div>
+      <button class="btn btn-gold"   onclick="goScreen('screen-map')">🗺️ Mapa dos Mundos</button>
+      <button class="btn btn-glass"  onclick="retryWorld()" style="font-size:16px;padding:11px 20px;margin-top:4px;">🔄 Tentar Novamente</button>
+    </div>
+  </div>
+
+  <!-- ████ VITÓRIA TOTAL ████ -->
+  <div class="screen" id="screen-victory">
+    <div class="card">
+      <span class="mascot">👑</span>
+      <h1>Lendário!</h1>
+      <p class="sub">Você conquistou todos os 8 mundos, <span id="victName"></span>!</p>
+      <div class="stars-display">⭐⭐⭐⭐⭐</div>
+      <div id="victStats" style="width:100%;margin:12px 0;"></div>
+      <div class="narrator">
+        <span class="face">🧙‍♂️</span>
+        <p>Você é um verdadeiro Grão-Mestre da Matemágica! Continue praticando sempre! 🌟</p>
+      </div>
+      <button class="btn btn-gold" onclick="resetGame()">🔄 Nova Aventura!</button>
+    </div>
+  </div>
+
+  <!-- ████ AJUDA ████ -->
+  <div class="screen" id="screen-help">
+    <div class="card">
+      <span class="mascot">📖</span>
+      <h2>Como Jogar</h2>
+      <div class="stat-row"><span class="stat-label">❤️ Vidas</span><span class="stat-val" style="font-size:16px;">3 por fase</span></div>
+      <div class="stat-row"><span class="stat-label">⭐ Estrelas</span><span class="stat-val" style="font-size:16px;">Ganhe acertando</span></div>
+      <div class="stat-row"><span class="stat-label">🔓 Mundos</span><span class="stat-val" style="font-size:16px;">Complete para desbloquear</span></div>
+      <div class="stat-row"><span class="stat-label">🔢 Níveis</span><span class="stat-val" style="font-size:16px;">1 → 3 por mundo</span></div>
+      <div class="stat-row"><span class="stat-label">🏆 Tipos</span><span class="stat-val" style="font-size:16px;">Contar, +, −, ×, comparar</span></div>
+      <div class="narrator" style="margin-top:16px;">
+        <span class="face">🧙‍♂️</span>
+        <p>Toque na resposta certa! Sem pressa — pense com calma! 😊</p>
+      </div>
+      <button class="btn btn-gold" onclick="goScreen('screen-intro')">← Voltar</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ╔══════════════════════════════════════════════════════╗
+   ║  🎵 CONFIGURAÇÃO DE MÚSICA — EDITE AQUI             ║
+   ║  Cole a URL do seu arquivo de áudio abaixo.         ║
+   ║  Pode ser um link do Google Drive (compartilhado),   ║
+   ║  GitHub, ou o nome do arquivo na mesma pasta.        ║
+   ╚══════════════════════════════════════════════════════╝ */
+const MUSIC_FILE = ''; // ← ex: 'musica.mp3' ou 'https://exemplo.com/song.mp3'
+
+/* ══ ÁUDIO ══ */
+const audio = document.getElementById('bgMusic');
+let musicOn = false;
+function setupMusic() {
+  if (!MUSIC_FILE) return;
+  const src = audio.querySelector('source') || document.createElement('source');
+  src.src = MUSIC_FILE;
+  src.type = MUSIC_FILE.endsWith('.ogg') ? 'audio/ogg' : MUSIC_FILE.endsWith('.wav') ? 'audio/wav' : 'audio/mpeg';
+  audio.appendChild(src);
+  audio.load();
+}
+function toggleMusic() {
+  if (!MUSIC_FILE) { alert('🎵 Para adicionar música, edite a variável MUSIC_FILE no código!'); return; }
+  if (musicOn) { audio.pause(); musicOn = false; document.getElementById('musicBtn').textContent = '🎵'; document.getElementById('musicBtn').classList.remove('playing'); }
+  else { audio.play().catch(()=>{}); musicOn = true; document.getElementById('musicBtn').textContent = '🔊'; document.getElementById('musicBtn').classList.add('playing'); }
+}
+setupMusic();
+
+/* ══ MUNDOS — 8 FASES COMPLETAS ══
+   Para ADICIONAR mais mundos: copie um objeto, mude o id,
+   ajuste o type e o requiredWorld.
+*/
+const WORLDS = [
+  { id:0, name:'Floresta Contagem', emoji:'🌳', type:'count',   color:'#4ADE80', story:'Os animais da floresta mágica se perderam! Conta-os para que possam voltar para casa.', narr:'Conta os animais um por um! Olha bem!',                     req:null, diff:1 },
+  { id:1, name:'Castelo da Adição', emoji:'🏰', type:'add',     color:'#60A5FA', story:'O Rei precisa de ajuda para contar suas moedas de ouro. Some tudo para ele!',             narr:'Junte os números e descubra o total!',                          req:0,    diff:1 },
+  { id:2, name:'Lago Subtração',    emoji:'🌊', type:'sub',     color:'#00F5D4', story:'Os peixes do lago encantado foram embora. Descubra quantos ficaram para trás.',            narr:'Tire o segundo número do primeiro!',                            req:1,    diff:1 },
+  { id:3, name:'Montanha Comparar', emoji:'⛰️', type:'compare', color:'#C084FC', story:'O dragão da montanha desafia você! Compare os números e mostre que é mais esperto.',      narr:'Qual é maior? Qual é menor? Ou são iguais?',                    req:2,    diff:1 },
+  { id:4, name:'Vale Adição II',    emoji:'🌅', type:'add2',    color:'#FFA500', story:'O vale dourado tem somas maiores. Você está pronto para números mais difíceis?',           narr:'Agora os números são maiores. Concentre-se!',                   req:3,    diff:2 },
+  { id:5, name:'Caverna Subtração', emoji:'🦇', type:'sub2',    color:'#F87171', story:'Na caverna misteriosa, os números são maiores. Subtraia e ilumine as trevas!',            narr:'Cuidado com os números maiores. Pense bem!',                    req:4,    diff:2 },
+  { id:6, name:'Torre Multiplicar', emoji:'🗼', type:'mult',    color:'#FFD700', story:'A torre mágica ensina multiplicação! Aprenda a multiplicar para chegar ao topo.',         narr:'Multiplicar é somar várias vezes. Você consegue!',              req:5,    diff:3 },
+  { id:7, name:'Palácio do Mago',   emoji:'🏯', type:'mixed',   color:'#FF6B9D', story:'O Palácio do Mago tem todos os tipos de desafios juntos. Este é o teste final!',         narr:'Mistura de tudo! Prova que você é o Mago da Matemágica!',      req:6,    diff:3 },
+];
+
+/* ══ ESTADO ══ */
+const S = {
+  name:'', score:0,
+  done:{},      // { worldId: starsGained }
+  cur: null,
+  lives:3, qi:0, qs:[], wScore:0, wCorrect:0,
+};
+
+/* ══ GERADOR DE QUESTÕES ══ */
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function shuffle(a){ return [...a].sort(()=>Math.random()-0.5); }
+
+function makeOpts(ans, lo, hi){
+  // Garante que hi > lo e range suficiente para 4 opções
+  lo = Math.min(lo, ans);
+  hi = Math.max(hi, ans+4, lo+6);
+  const s = new Set([ans]);
+  let tries=0;
+  while(s.size<4 && tries<200){
+    const v=rand(lo, hi);
+    if(v!==ans) s.add(v);
+    tries++;
+  }
+  // Fallback absoluto: adiciona números sequenciais
+  let fb=ans+1;
+  while(s.size<4){ if(!s.has(fb)) s.add(fb); fb++; }
+  return shuffle([...s]).map(v=>({label:String(v),value:v}));
+}
+
+function makeQuestions(type){
+  const emojiSets = ['🍎','🐶','🦋','🌟','🐸','🍕','🦁','🎈','🐙','🦊'];
+  const em = emojiSets[rand(0,emojiSets.length-1)];
+  const pool=[];
+
+  if(type==='count'){
+    for(let i=0;i<8;i++){
+      const n=rand(2,10);
+      pool.push({kind:'count',emoji:em,count:n,question:`Quanto você vê?`,hint:'Conte um por um!',answer:n,options:makeOpts(n,1,13)});
+    }
+  } else if(type==='add'){
+    const pairs=[[1,2],[2,3],[3,4],[4,2],[1,5],[3,3],[2,4],[5,1],[4,3],[2,6]];
+    pairs.forEach(([a,b])=>{
+      pool.push({kind:'add',question:`${a} + ${b} = ?`,hint:'Some os dois!',answer:a+b,options:makeOpts(a+b,0,12),emoji:'➕'});
+    });
+  } else if(type==='sub'){
+    const pairs=[[5,2],[7,3],[9,4],[8,5],[6,1],[10,3],[8,2],[9,6],[7,4],[6,4]];
+    pairs.forEach(([a,b])=>{
+      pool.push({kind:'sub',question:`${a} − ${b} = ?`,hint:'Tire o segundo do primeiro!',answer:a-b,options:makeOpts(a-b,0,9),emoji:'➖'});
+    });
+  } else if(type==='compare'){
+    const pairs=[[3,7],[9,2],[5,5],[1,8],[6,4],[10,3],[7,7],[4,9],[8,5],[2,6]];
+    pairs.forEach(([a,b])=>{
+      const c=a>b?'>':a<b?'<':'=';
+      pool.push({kind:'compare',question:`${a}  ⬜  ${b}`,hint:'Qual símbolo é o certo?',answer:c,
+        options:[{label:'>',value:'>'},{label:'<',value:'<'},{label:'=',value:'='}],emoji:'⚖️'});
+    });
+  } else if(type==='add2'){
+    for(let i=0;i<10;i++){
+      const a=rand(5,15),b=rand(5,15);
+      pool.push({kind:'add2',question:`${a} + ${b} = ?`,hint:'Some os dois! Um pouco maior agora.',answer:a+b,options:makeOpts(a+b,5,32),emoji:'➕'});
+    }
+  } else if(type==='sub2'){
+    for(let i=0;i<10;i++){
+      const a=rand(10,20),b=rand(1,a);
+      pool.push({kind:'sub2',question:`${a} − ${b} = ?`,hint:'Cuidado! Números maiores!',answer:a-b,options:makeOpts(a-b,0,19),emoji:'➖'});
+    }
+  } else if(type==='mult'){
+    const pairs=[[2,2],[2,3],[2,4],[2,5],[3,3],[3,4],[2,6],[3,5],[4,4],[2,7]];
+    pairs.forEach(([a,b])=>{
+      pool.push({kind:'mult',question:`${a} × ${b} = ?`,hint:'Multiplicar é somar várias vezes!',answer:a*b,options:makeOpts(a*b,1,30),emoji:'✖️'});
+    });
+  } else if(type==='mixed'){
+    const all=['add2','sub2','mult','compare'];
+    for(let i=0;i<10;i++){
+      const sub=all[i%all.length];
+      const subPool=makeQuestions(sub);
+      if(subPool && subPool.length>0) pool.push(subPool[0]);
+    }
+  }
+
+  return shuffle(pool).slice(0,6);
+}
+
+/* ══ NAVEGAÇÃO ══ */
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ FLUXO ══ */
+function setName(){
+  const v=document.getElementById('playerName').value.trim();
+  if(!v){alert('Escreve seu nome primeiro!');return;}
+  S.name=v;
+  document.getElementById('mapHello').textContent=`Olá, ${v}! Escolha um mundo para explorar:`;
+  document.getElementById('victName').textContent=v;
+  renderMap();
+  goScreen('screen-map');
+}
+
+/* ══ RENDERIZAR MAPA (grade 2×4) ══ */
+function renderMap(){
+  const trail=document.getElementById('worldTrail');
+  trail.innerHTML='';
+  const diffLabel=['','🟢','🟡','🔴'];
+
+  // Descobrir qual é o mundo atual (último concluído + 1) e o próximo
+  const doneIds = new Set(Object.keys(S.done).map(Number));
+  // "Atual" = o menor id ainda não concluído e desbloqueado
+  let currentId = null;
+  let nextId = null;
+  for(let i=0;i<WORLDS.length;i++){
+    const w=WORLDS[i];
+    const locked = w.req !== null && !doneIds.has(w.req);
+    const done   = doneIds.has(w.id);
+    if(!done && !locked){
+      if(currentId===null) currentId=w.id;
+      else if(nextId===null){ nextId=w.id; break; }
+    }
+  }
+
+  WORLDS.forEach((w, idx)=>{
+    const done   = doneIds.has(w.id);
+    const locked = w.req !== null && !doneIds.has(w.req);
+    const isCurrent = w.id === currentId;
+    const isNext    = w.id === nextId;
+
+    const stars = done ? (S.done[w.id]||1) : 0;
+    const starsStr = done
+      ? '★'.repeat(stars)+'☆'.repeat(Math.max(0,3-stars))
+      : '○○○';
+    const starColor = done ? '#FFD700' : 'rgba(255,255,255,0.3)';
+
+    let stateClass, tagHTML, extraHTML;
+    if(locked){
+      stateClass='node-locked';
+      tagHTML='<span class="node-tag" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);">🔒</span>';
+      extraHTML='';
+    } else if(done && !isCurrent){
+      stateClass='node-done';
+      tagHTML='<span class="node-tag tag-done">✅ Feito</span>';
+      extraHTML=`<div class="node-stars" style="color:${starColor};">${starsStr}</div>`;
+    } else if(isCurrent){
+      stateClass='node-current';
+      tagHTML='<span class="node-tag tag-current">▶ Jogar</span>';
+      extraHTML=`<button class="node-play-btn" onclick="openWorld(${w.id})">Jogar agora ▶</button>`;
+    } else if(isNext){
+      stateClass='node-next';
+      tagHTML='<span class="node-tag tag-next">⬆ Próximo</span>';
+      extraHTML='<div class="node-next-arrow">Desbloqueie depois!</div>';
+    } else {
+      stateClass='node-locked';
+      tagHTML='<span class="node-tag" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);">🔒</span>';
+      extraHTML='';
+    }
+
+    const node = document.createElement('div');
+    node.className = 'world-node ' + stateClass;
+    node.innerHTML = `
+      <span class="node-num">${idx+1}</span>
+      ${tagHTML}
+      <div class="node-icon">${locked && !isCurrent ? '🔒' : w.emoji}</div>
+      <div class="node-label">${w.name}</div>
+      <div class="node-diff">${diffLabel[w.diff]||''}</div>
+      ${extraHTML}
+    `;
+    // Clique só em desbloqueados (done ou current ou next quando next não é locked)
+    if(!locked || isCurrent) node.onclick = (e)=>{ if(e.target.classList.contains('node-play-btn')) return; openWorld(w.id); };
+    trail.appendChild(node);
+  });
+  const total=WORLDS.length;
+  const doneCount=Object.keys(S.done).length;
+  document.getElementById('mapScore').textContent=S.score;
+  document.getElementById('mapWorlds').textContent=doneCount;
+  document.getElementById('mapTotal').textContent=total;
+  const pct=Math.round(doneCount/total*100);
+  document.getElementById('mapPct').textContent=pct+'%';
+  document.getElementById('mapProgFill').style.width=pct+'%';
+}
+
+/* openWorld recebe w.id — busca pelo campo id, não pelo índice */
+function openWorld(wid){
+  const w=WORLDS.find(x=>x.id===wid);
+  if(!w) return;
+  S.cur=wid;
+  document.getElementById('storyEmoji').textContent=w.emoji;
+  document.getElementById('storyTitle').textContent=w.name;
+  document.getElementById('storyText').textContent=w.story;
+  document.getElementById('storyNarr').textContent=w.narr;
+  const chips=document.getElementById('storyLevelChips');
+  const diffLabel=['','🟢 Iniciante','🟡 Intermediário','🔴 Avançado'][w.diff]||'';
+  const bestStars=S.done[wid];
+  chips.innerHTML=`<span class="level-chip" style="background:rgba(255,255,255,0.08);">${diffLabel}</span>`
+    +(bestStars!==undefined?`<span class="level-chip" style="background:rgba(255,215,0,0.15);color:var(--gold);">${'★'.repeat(bestStars)} Melhor</span>`:'');
+  goScreen('screen-story');
+}
+
+function startWorld(){
+  const w=WORLDS.find(x=>x.id===S.cur);
+  if(!w) return;
+  S.lives=3; S.qi=0; S.wScore=0; S.wCorrect=0; S.finished=false;
+  S.qs=makeQuestions(w.type);
+  if(!S.qs || S.qs.length===0){ alert('Erro ao gerar perguntas. Tente novamente.'); return; }
+  document.getElementById('gmBadge').textContent=w.emoji+' '+w.name;
+  document.getElementById('gmScore').textContent=S.score;
+  renderQ();
+  goScreen('screen-game');
+}
+
+/* ══ QUESTÃO ══ */
+function renderQ(){
+  if(S.finished) return;
+  const q=S.qs[S.qi];
+  if(!q) return;
+  const tot=S.qs.length;
+  document.getElementById('qNum').textContent=S.qi+1;
+  document.getElementById('qTotal').textContent=tot;
+  document.getElementById('qProgFill').style.width=(S.qi/tot*100)+'%';
+  document.getElementById('qTypeIcon').textContent=q.emoji||'';
+  document.getElementById('qText').textContent=q.question||'';
+  document.getElementById('qHint').textContent=q.hint||'';
+  document.getElementById('fbBox').className='feedback';
+  renderLives();
+
+  const objA=document.getElementById('objArea');
+  if(q.kind==='count'){
+    objA.style.display='flex'; objA.innerHTML='';
+    for(let i=0;i<q.count;i++){
+      const sp=document.createElement('span');
+      sp.textContent=q.emoji;
+      objA.appendChild(sp);
+    }
+  } else { objA.style.display='none'; }
+
+  const narrs=['Olha com atenção! 🔍','Você consegue! 💭','Boa sorte! ✨','Concentre-se! 💪','Respira e pensa! 🌟'];
+  document.getElementById('narrText').textContent=narrs[S.qi%narrs.length];
+
+  const optG=document.getElementById('optGrid');
+  const inpA=document.getElementById('inputArea');
+  optG.style.display='grid'; inpA.style.display='none';
+  optG.innerHTML='';
+  (q.options||[]).forEach(opt=>{
+    const b=document.createElement('button');
+    b.className='opt-btn';
+    b.textContent=opt.label;
+    b.onclick=()=>check(opt.value,q.answer,b);
+    optG.appendChild(b);
+  });
+}
+
+function check(chosen,correct,btn){
+  if(S.finished) return;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  const ok=String(chosen)===String(correct);
+  if(ok){
+    btn&&btn.classList.add('correct');
+    showFB(true);
+    S.wScore+=10; S.score+=10; S.wCorrect++;
+    document.getElementById('gmScore').textContent=S.score;
+    if(S.wCorrect>=4) confetti();
+  } else {
+    btn&&btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn').forEach(b=>{
+      if(b.textContent===String(correct)) b.classList.add('correct');
+    });
+    showFB(false);
+    S.lives--;
+    renderLives();
+    if(S.lives<=0){
+      S.finished=true;
+      setTimeout(()=>endWorld(false),1900);
+      return;
+    }
+  }
+  setTimeout(nextQ,1700);
+}
+
+function checkFree(){
+  const v=parseInt(document.getElementById('freeNum').value);
+  check(v,S.qs[S.qi].answer,null);
+}
+
+function nextQ(){
+  if(S.finished) return;
+  S.qi++;
+  if(S.qi>=S.qs.length){
+    S.finished=true;
+    endWorld(true);
+  } else {
+    renderQ();
+  }
+}
+
+function showFB(ok){
+  const fb=document.getElementById('fbBox');
+  if(ok){
+    const m=['Certo! Incrível! 🎉','Acertou em cheio! ⭐','Excelente! 🌟','Parabéns! 👏','Arrasou! 🔥'];
+    fb.textContent=m[Math.floor(Math.random()*m.length)];
+    fb.className='feedback show ok';
+  } else {
+    const m=['Ops! Tente mais! 💪','Quase! Continue! 🔄','Não foi dessa vez! 😊'];
+    fb.textContent=m[Math.floor(Math.random()*m.length)];
+    fb.className='feedback show nok';
+  }
+}
+
+function renderLives(){
+  document.getElementById('livesRow').innerHTML=
+    Array.from({length:3},(_,i)=>i<S.lives?'❤️':'🖤').join('');
+}
+
+/* ══ FIM DO MUNDO ══ */
+function endWorld(won){
+  const w=WORLDS.find(x=>x.id===S.cur);
+  if(!w) return;
+  const total=S.qs.length||1;
+  const pct=Math.round(S.wCorrect/total*100);
+  let stars=0;
+  if(pct>=90)stars=3; else if(pct>=60)stars=2; else if(pct>=30)stars=1;
+
+  if(won){
+    // Sempre salva como concluído (mín 1) para desbloquear o próximo
+    const prev=S.done[w.id]||0;
+    S.done[w.id]=Math.max(stars,1,prev);
+  }
+
+  document.getElementById('endEmoji').textContent=won?'🏆':'😢';
+  document.getElementById('endTitle').textContent=won?'Mundo Completo!':'Não foi dessa vez…';
+  document.getElementById('endStars').textContent=won?'★'.repeat(stars)+'☆'.repeat(Math.max(0,3-stars)):'☆☆☆';
+
+  document.getElementById('endStats').innerHTML=`
+    <div class="stat-row"><span class="stat-label">✅ Acertos</span><span class="stat-val">${S.wCorrect} / ${total}</span></div>
+    <div class="stat-row"><span class="stat-label">⭐ Pontos</span><span class="stat-val">${S.wScore}</span></div>
+    <div class="stat-row"><span class="stat-label">📊 Aproveitamento</span><span class="stat-val">${pct}%</span></div>
+  `;
+
+  const msgs=won
+    ?['Fantástico! Você dominou esse mundo! 🧙‍♂️','Brilhante! Próximo mundo desbloqueado! ⭐','Que talento incrível! ✨']
+    :['Não desanime! Tente de novo! 💪','Pratique e tente outra vez! Eu acredito em você! 😊'];
+  document.getElementById('endNarr').textContent=msgs[Math.floor(Math.random()*msgs.length)];
+
+  renderMap();
+  goScreen('screen-end');
+  if(won) confetti();
+
+  if(Object.keys(S.done).length===WORLDS.length){
+    setTimeout(()=>{
+      document.getElementById('victStats').innerHTML=`
+        <div class="stat-row"><span class="stat-label">⭐ Total de estrelas</span><span class="stat-val">${S.score}</span></div>
+        <div class="stat-row"><span class="stat-label">🌍 Mundos completos</span><span class="stat-val">${WORLDS.length}</span></div>
+      `;
+      goScreen('screen-victory');
+      confetti();
+    },2800);
+  }
+}
+
+function retryWorld(){ openWorld(S.cur); }
+function resetGame(){ Object.assign(S,{name:'',score:0,done:{},cur:null,lives:3,qi:0,qs:[],wScore:0,wCorrect:0,finished:false}); goScreen('screen-intro'); }
+
+/* ══ CONFETTI ══ */
+function confetti(){
+  const L=document.getElementById('confettiLayer');
+  const clrs=['#FFD700','#FF6B9D','#00F5D4','#C084FC','#4ADE80','#60A5FA','#F87171','#FFA500'];
+  for(let i=0;i<55;i++){
+    const p=document.createElement('div');
+    p.className='c-piece';
+    p.style.cssText=`left:${Math.random()*100}%;background:${clrs[Math.floor(Math.random()*clrs.length)]};
+      width:${rand(6,14)}px;height:${rand(10,20)}px;
+      animation-duration:${(Math.random()*2+1.5).toFixed(1)}s;
+      animation-delay:${(Math.random()*0.6).toFixed(2)}s;
+      border-radius:${Math.random()>.5?'50%':'3px'};`;
+    L.appendChild(p);
+    setTimeout(()=>p.remove(),3800);
+  }
+}
+
+/* ══ CANVAS DE ESTRELAS ══ */
+(function(){
+  const cv=document.getElementById('starCanvas');
+  const cx=cv.getContext('2d');
+  let W,H,stars=[];
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+  function mkStars(){
+    stars=[];
+    for(let i=0;i<140;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+0.3,a:Math.random(),da:(Math.random()-.5)*0.008,spd:Math.random()*0.15+0.04});
+  }
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.y+=s.spd; if(s.y>H){s.y=0;s.x=Math.random()*W;}
+      s.a+=s.da; if(s.a<=0||s.a>=1) s.da*=-1;
+      cx.beginPath(); cx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(255,255,255,${s.a.toFixed(2)})`; cx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();mkStars();});
+  resize(); mkStars(); draw();
+})();
+</script>
+</body>
+</html>
