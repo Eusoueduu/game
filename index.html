@@ -6,14 +6,6 @@
 <title>Matemágica ✨</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* ═══════════════════════════════════════════
-   🎵 MÚSICA DE FUNDO — INSTRUÇÕES PARA VOCÊ:
-   Para adicionar música, coloque o arquivo de
-   áudio na mesma pasta e edite a linha abaixo:
-   MUSIC_FILE = 'sua-musica.mp3'
-   Formatos aceitos: mp3, ogg, wav
-   ═══════════════════════════════════════════ */
-
 :root {
   --bg1: #0f0c29;
   --bg2: #302b63;
@@ -77,6 +69,16 @@ body {
 #musicBtn:hover { transform: scale(1.12); background: rgba(255,255,255,0.15); }
 #musicBtn.playing { animation: spin 4s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Div oculta para carregar o player do YouTube de fundo */
+#ytPlayerHidden {
+  position: absolute;
+  top: -9999px;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
 
 /* ── APP ── */
 #app {
@@ -220,7 +222,7 @@ h2 {
   justify-content:center;
 }
 
-/* ── ATUAL: brilha em ouro, texto grande, seta "Jogar" ── */
+/* ── ATUAL ── */
 .world-node.node-current {
   cursor:pointer;
   border:2.5px solid var(--gold);
@@ -234,7 +236,7 @@ h2 {
   50%    { box-shadow:0 0 0 7px rgba(255,215,0,0.28), 0 8px 32px rgba(255,215,0,0.3); }
 }
 
-/* ── PRÓXIMO: destaque em azul suave, seta indicando ── */
+/* ── PRÓXIMO ── */
 .world-node.node-next {
   cursor:pointer;
   border:2px solid rgba(96,165,250,0.5);
@@ -244,7 +246,7 @@ h2 {
 .world-node.node-next:active { transform:scale(0.97); }
 .world-node.node-next:hover  { background:rgba(96,165,250,0.12); }
 
-/* ── CONCLUÍDO: verde discreto ── */
+/* ── CONCLUÍDO ── */
 .world-node.node-done {
   cursor:pointer;
   border:2px solid rgba(74,222,128,0.35);
@@ -253,14 +255,13 @@ h2 {
 .world-node.node-done:active  { transform:scale(0.97); }
 .world-node.node-done:hover   { background:rgba(74,222,128,0.12); }
 
-/* ── BLOQUEADO: acinzentado, sem interação ── */
+/* ── BLOQUEADO ── */
 .world-node.node-locked {
   cursor:not-allowed;
   opacity:0.3;
   filter:grayscale(0.8);
 }
 
-/* ── Tags no canto ── */
 .node-tag {
   position:absolute; top:8px; right:8px;
   font-size:11px; font-family:var(--font-title);
@@ -271,18 +272,15 @@ h2 {
 .tag-next    { background:rgba(96,165,250,0.25); color:var(--blue); border:1px solid rgba(96,165,250,0.4); }
 .tag-done    { background:rgba(74,222,128,0.2);  color:var(--green); border:1px solid rgba(74,222,128,0.35); }
 
-/* ── Número do nível ── */
 .node-num {
   position:absolute; top:8px; left:10px;
   font-family:var(--font-title); font-size:12px;
   color:rgba(255,255,255,0.35);
 }
 
-/* ── Ícone / emoji ── */
 .node-icon { font-size:32px; line-height:1; margin-bottom:5px; }
 .world-node.node-current .node-icon { font-size:38px; }
 
-/* ── Rótulo do nome ── */
 .node-label {
   font-family:var(--font-title); font-size:13px;
   color:rgba(240,244,255,0.85);
@@ -291,13 +289,9 @@ h2 {
 .world-node.node-current .node-label { font-size:14px; color:#fff; }
 .world-node.node-locked  .node-label { color:rgba(255,255,255,0.3); }
 
-/* ── Dificuldade ── */
 .node-diff { font-size:11px; color:rgba(255,255,255,0.35); margin-bottom:4px; }
-
-/* ── Estrelas ── */
 .node-stars { font-size:13px; letter-spacing:2px; }
 
-/* ── Botão "Jogar agora" no card atual ── */
 .node-play-btn {
   margin-top:8px;
   background:var(--gold);
@@ -310,7 +304,6 @@ h2 {
   letter-spacing:0.3px;
 }
 
-/* ── Seta "próximo" ── */
 .node-next-arrow {
   margin-top:6px;
   font-size:13px;
@@ -319,7 +312,6 @@ h2 {
   opacity:0.85;
 }
 
-/* ── BADGE SCORE MAPA ── */
 .map-score {
   display:flex;align-items:center;gap:10px;
   margin-bottom:20px;
@@ -336,7 +328,6 @@ h2 {
 .badge-gold { background:rgba(255,215,0,0.18); color:var(--gold); }
 .badge-teal { background:rgba(0,245,212,0.12); color:var(--teal); }
 
-/* ── PROGRESSO ── */
 .prog-wrap { width:100%; margin:8px 0 16px; }
 .prog-label { display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:5px; }
 .prog-bar {
@@ -352,7 +343,6 @@ h2 {
   box-shadow: 0 0 10px rgba(255,215,0,0.6);
 }
 
-/* ── HISTÓRIA ── */
 .story-box {
   background: rgba(192,132,252,0.1);
   border:1px solid rgba(192,132,252,0.3);
@@ -364,7 +354,6 @@ h2 {
 .story-box .story-tt { font-family:var(--font-title);font-size:16px;color:var(--purple);margin-bottom:8px; }
 .story-box p { font-size:16px;color:rgba(240,244,255,0.85);line-height:1.6;font-weight:600; }
 
-/* ── TOPBAR JOGO ── */
 .topbar {
   width:100%;display:flex;align-items:center;
   justify-content:space-between;
@@ -382,7 +371,6 @@ h2 {
   white-space:nowrap;
 }
 
-/* ── PERGUNTA ── */
 .q-card {
   background: rgba(255,255,255,0.06);
   border:1px solid rgba(255,255,255,0.14);
@@ -400,7 +388,6 @@ h2 {
 }
 .q-hint { font-size:14px;color:rgba(255,255,255,0.45);margin-top:8px; }
 
-/* ── OBJETOS (CONTAGEM) ── */
 .objects-box {
   display:flex;flex-wrap:wrap;
   align-items:center;justify-content:center;
@@ -415,7 +402,6 @@ h2 {
   letter-spacing:2px;
 }
 
-/* ── OPÇÕES ── */
 .options-grid {
   display:grid;
   grid-template-columns:repeat(2,1fr);
@@ -461,7 +447,6 @@ h2 {
 }
 .opt-btn:disabled { cursor:not-allowed; }
 
-/* ── FEEDBACK ── */
 .feedback {
   font-family:var(--font-title);
   font-size:20px;
@@ -476,7 +461,6 @@ h2 {
 .feedback.ok  { background:rgba(74,222,128,0.15);border:1px solid var(--green);color:var(--green); }
 .feedback.nok { background:rgba(248,113,113,0.15);border:1px solid var(--red);color:var(--red); }
 
-/* ── STATS ROW ── */
 .stat-row {
   display:flex;justify-content:space-between;align-items:center;
   padding:14px 0;
@@ -487,7 +471,6 @@ h2 {
 .stat-label{color:rgba(240,244,255,0.6);font-weight:700;}
 .stat-val{font-family:var(--font-title);font-size:22px;color:var(--gold);}
 
-/* ── CONFETTI ── */
 .c-piece {
   position:absolute;
   top:-20px;
@@ -496,7 +479,6 @@ h2 {
 }
 @keyframes cFall { to { transform:translateY(110vh) rotate(720deg);opacity:0; } }
 
-/* ── INPUT ── */
 .free-input {
   font-family:var(--font-title);
   font-size:38px;
@@ -513,7 +495,6 @@ h2 {
 }
 .free-input:focus { border-color:var(--gold); box-shadow:0 0 20px rgba(255,215,0,0.3); }
 
-/* ── TELA DE VITÓRIA ESTRELAS ── */
 .stars-display { font-size:52px; letter-spacing:8px; margin:10px 0; }
 .level-chip {
   display:inline-block;
@@ -525,7 +506,6 @@ h2 {
   border:1px solid rgba(255,255,255,0.2);
 }
 
-/* ── RESPONSIVO ── */
 @media(max-width:480px){
   .options-grid{grid-template-columns:1fr;}
   .card{padding:20px 14px;}
@@ -549,18 +529,12 @@ h2 {
 <canvas id="starCanvas"></canvas>
 <div id="confettiLayer"></div>
 
-<!-- ══ BOTÃO MÚSICA ══ -->
 <button id="musicBtn" title="Música" onclick="toggleMusic()">🎵</button>
 
-<!-- ══ ÁUDIO — edite o src para sua música ══ -->
-<audio id="bgMusic" loop preload="none">
-  <!-- ⬇ TROQUE pela URL ou nome do arquivo de música ⬇ -->
-  <!-- <source src="musica.mp3" type="audio/mpeg"> -->
-</audio>
+<div id="ytPlayerHidden"></div>
 
 <div id="app">
 
-  <!-- ████ INTRO ████ -->
   <div class="screen active" id="screen-intro">
     <div class="card">
       <span class="mascot">🧙‍♂️</span>
@@ -575,7 +549,6 @@ h2 {
     </div>
   </div>
 
-  <!-- ████ NOME ████ -->
   <div class="screen" id="screen-name">
     <div class="card">
       <span class="mascot">⭐</span>
@@ -586,7 +559,6 @@ h2 {
     </div>
   </div>
 
-  <!-- ████ MAPA ████ -->
   <div class="screen" id="screen-map">
     <div class="card" style="padding:28px 20px;">
       <h2>🗺️ Mapa da Aventura</h2>
@@ -603,7 +575,6 @@ h2 {
     </div>
   </div>
 
-  <!-- ████ HISTÓRIA ████ -->
   <div class="screen" id="screen-story">
     <div class="card">
       <span class="mascot" id="storyEmoji">🌟</span>
@@ -622,7 +593,6 @@ h2 {
     </div>
   </div>
 
-  <!-- ████ JOGO ████ -->
   <div class="screen" id="screen-game">
     <div class="topbar">
       <div class="lives-row" id="livesRow"></div>
@@ -656,7 +626,6 @@ h2 {
     </div>
   </div>
 
-  <!-- ████ FIM DO MUNDO ████ -->
   <div class="screen" id="screen-end">
     <div class="card">
       <span class="mascot" id="endEmoji">🏆</span>
@@ -672,7 +641,6 @@ h2 {
     </div>
   </div>
 
-  <!-- ████ VITÓRIA TOTAL ████ -->
   <div class="screen" id="screen-victory">
     <div class="card">
       <span class="mascot">👑</span>
@@ -688,7 +656,6 @@ h2 {
     </div>
   </div>
 
-  <!-- ████ AJUDA ████ -->
   <div class="screen" id="screen-help">
     <div class="card">
       <span class="mascot">📖</span>
@@ -706,54 +673,75 @@ h2 {
     </div>
   </div>
 
-</div><!-- /app -->
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
-/* ╔══════════════════════════════════════════════════════╗
-   ║  🎵 CONFIGURAÇÃO DE MÚSICA — EDITE AQUI             ║
-   ║  Cole a URL do seu arquivo de áudio abaixo.         ║
-   ║  Pode ser um link do Google Drive (compartilhado),   ║
-   ║  GitHub, ou o nome do arquivo na mesma pasta.        ║
-   ╚══════════════════════════════════════════════════════╝ */
-const MUSIC_FILE = 'https://www.youtube.com/watch?v=b0F4Ptxs1Oc&list=RDb0F4Ptxs1Oc&start_radio=1'; // ← ex: 'musica.mp3' ou 'https://exemplo.com/song.mp3'
-
-/* ══ ÁUDIO ══ */
-const audio = document.getElementById('bgMusic');
+/* ══ CONFIGURAÇÃO DA MÚSICA DO YOUTUBE ══ */
+const VIDEO_ID = 'b0F4Ptxs1Oc'; // ID extraído do seu link
+let ytPlayer;
 let musicOn = false;
-function setupMusic() {
-  if (!MUSIC_FILE) return;
-  const src = audio.querySelector('source') || document.createElement('source');
-  src.src = MUSIC_FILE;
-  src.type = MUSIC_FILE.endsWith('.ogg') ? 'audio/ogg' : MUSIC_FILE.endsWith('.wav') ? 'audio/wav' : 'audio/mpeg';
-  audio.appendChild(src);
-  audio.load();
-}
-function toggleMusic() {
-  if (!MUSIC_FILE) { alert('🎵 Para adicionar música, edite a variável MUSIC_FILE no código!'); return; }
-  if (musicOn) { audio.pause(); musicOn = false; document.getElementById('musicBtn').textContent = '🎵'; document.getElementById('musicBtn').classList.remove('playing'); }
-  else { audio.play().catch(()=>{}); musicOn = true; document.getElementById('musicBtn').textContent = '🔊'; document.getElementById('musicBtn').classList.add('playing'); }
-}
-setupMusic();
 
-/* ══ MUNDOS — 8 FASES COMPLETAS ══
-   Para ADICIONAR mais mundos: copie um objeto, mude o id,
-   ajuste o type e o requiredWorld.
-*/
+// Esta função é chamada automaticamente pela API do YouTube assim que carregar
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('ytPlayerHidden', {
+    height: '1',
+    width: '1',
+    videoId: VIDEO_ID,
+    playerVars: {
+      'autoplay': 0,
+      'loop': 1,
+      'playlist': VIDEO_ID, // Necessário para fazer o loop funcionar no YT
+      'controls': 0,
+      'disablekb': 1
+    },
+    events: {
+      'onReady': onPlayerReady
+    }
+  });
+}
+
+function onPlayerReady(event) {
+  // O player carregou com sucesso e está pronto em segundo plano.
+}
+
+function toggleMusic() {
+  if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') {
+    alert('O áudio ainda está carregando, tente novamente em instantes!');
+    return;
+  }
+
+  const musicBtn = document.getElementById('musicBtn');
+  if (musicOn) {
+    ytPlayer.pauseVideo();
+    musicOn = false;
+    musicBtn.textContent = '🎵';
+    musicBtn.classList.remove('playing');
+  } else {
+    ytPlayer.playVideo();
+    musicOn = true;
+    musicBtn.textContent = '🔊';
+    musicBtn.classList.add('playing');
+  }
+}
+
+/* ══ MUNDOS — 8 FASES COMPLETAS ══ */
 const WORLDS = [
-  { id:0, name:'Floresta Contagem', emoji:'🌳', type:'count',   color:'#4ADE80', story:'Os animais da floresta mágica se perderam! Conta-os para que possam voltar para casa.', narr:'Conta os animais um por um! Olha bem!',                     req:null, diff:1 },
-  { id:1, name:'Castelo da Adição', emoji:'🏰', type:'add',     color:'#60A5FA', story:'O Rei precisa de ajuda para contar suas moedas de ouro. Some tudo para ele!',             narr:'Junte os números e descubra o total!',                          req:0,    diff:1 },
-  { id:2, name:'Lago Subtração',    emoji:'🌊', type:'sub',     color:'#00F5D4', story:'Os peixes do lago encantado foram embora. Descubra quantos ficaram para trás.',            narr:'Tire o segundo número do primeiro!',                            req:1,    diff:1 },
+  { id:0, name:'Floresta Contagem', emoji:'🌳', type:'count',   color:'#4ADE80', story:'Os animais da floresta mágica se perderam! Conta-os para que possam voltar para casa.', narr:'Conta os animais um por um! Olha bem!',               req:null, diff:1 },
+  { id:1, name:'Castelo da Adição', emoji:'🏰', type:'add',      color:'#60A5FA', story:'O Rei precisa de ajuda para contar suas moedas de ouro. Some tudo para ele!',              narr:'Junte os números e descubra o total!',                           req:0,    diff:1 },
+  { id:2, name:'Lago Subtração',    emoji:'🌊', type:'sub',      color:'#00F5D4', story:'Os peixes do lago encantado foram embora. Descubra quantos ficaram para trás.',            narr:'Tire o segundo número do primeiro!',                             req:1,    diff:1 },
   { id:3, name:'Montanha Comparar', emoji:'⛰️', type:'compare', color:'#C084FC', story:'O dragão da montanha desafia você! Compare os números e mostre que é mais esperto.',      narr:'Qual é maior? Qual é menor? Ou são iguais?',                    req:2,    diff:1 },
   { id:4, name:'Vale Adição II',    emoji:'🌅', type:'add2',    color:'#FFA500', story:'O vale dourado tem somas maiores. Você está pronto para números mais difíceis?',           narr:'Agora os números são maiores. Concentre-se!',                   req:3,    diff:2 },
-  { id:5, name:'Caverna Subtração', emoji:'🦇', type:'sub2',    color:'#F87171', story:'Na caverna misteriosa, os números são maiores. Subtraia e ilumine as trevas!',            narr:'Cuidado com os números maiores. Pense bem!',                    req:4,    diff:2 },
-  { id:6, name:'Torre Multiplicar', emoji:'🗼', type:'mult',    color:'#FFD700', story:'A torre mágica ensina multiplicação! Aprenda a multiplicar para chegar ao topo.',         narr:'Multiplicar é somar várias vezes. Você consegue!',              req:5,    diff:3 },
-  { id:7, name:'Palácio do Mago',   emoji:'🏯', type:'mixed',   color:'#FF6B9D', story:'O Palácio do Mago tem todos os tipos de desafios juntos. Este é o teste final!',         narr:'Mistura de tudo! Prova que você é o Mago da Matemágica!',      req:6,    diff:3 },
+  { id:5, name:'Caverna Subtração', emoji:'🦇', type:'sub2',    color:'#F87171', story:'Na caverna misteriosa, os números são maiores. Subtraia e ilumine as trevas!',             narr:'Cuidado com os números maiores. Pense bem!',                    req:4,    diff:2 },
+  { id:6, name:'Torre Multiplicar', emoji:'🗼', type:'mult',    color:'#FFD700', story:'A torre mágica ensina multiplicação! Aprenda a multiplicar para chegar ao topo.',          narr:'Multiplicar é somar várias vezes. Você consegue!',               req:5,    diff:3 },
+  { id:7, name:'Palácio do Mago',    emoji:'🏯', type:'mixed',   color:'#FF6B9D', story:'O Palácio do Mago tem todos os tipos de desafios juntos. Este é o teste final!',          narr:'Mistura de tudo! Prova que você é o Mago da Matemágica!',      req:6,    diff:3 },
 ];
 
 /* ══ ESTADO ══ */
 const S = {
   name:'', score:0,
-  done:{},      // { worldId: starsGained }
+  done:{},
   cur: null,
   lives:3, qi:0, qs:[], wScore:0, wCorrect:0,
 };
@@ -763,7 +751,6 @@ function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
 function shuffle(a){ return [...a].sort(()=>Math.random()-0.5); }
 
 function makeOpts(ans, lo, hi){
-  // Garante que hi > lo e range suficiente para 4 opções
   lo = Math.min(lo, ans);
   hi = Math.max(hi, ans+4, lo+6);
   const s = new Set([ans]);
@@ -773,7 +760,6 @@ function makeOpts(ans, lo, hi){
     if(v!==ans) s.add(v);
     tries++;
   }
-  // Fallback absoluto: adiciona números sequenciais
   let fb=ans+1;
   while(s.size<4){ if(!s.has(fb)) s.add(fb); fb++; }
   return shuffle([...s]).map(v=>({label:String(v),value:v}));
@@ -803,7 +789,7 @@ function makeQuestions(type){
     const pairs=[[3,7],[9,2],[5,5],[1,8],[6,4],[10,3],[7,7],[4,9],[8,5],[2,6]];
     pairs.forEach(([a,b])=>{
       const c=a>b?'>':a<b?'<':'=';
-      pool.push({kind:'compare',question:`${a}  ⬜  ${b}`,hint:'Qual símbolo é o certo?',answer:c,
+      pool.push({kind:'compare',question:`${a}   ⬜  ${b}`,hint:'Qual símbolo é o certo?',answer:c,
         options:[{label:'>',value:'>'},{label:'<',value:'<'},{label:'=',value:'='}],emoji:'⚖️'});
     });
   } else if(type==='add2'){
@@ -829,7 +815,6 @@ function makeQuestions(type){
       if(subPool && subPool.length>0) pool.push(subPool[0]);
     }
   }
-
   return shuffle(pool).slice(0,6);
 }
 
@@ -852,15 +837,13 @@ function setName(){
   goScreen('screen-map');
 }
 
-/* ══ RENDERIZAR MAPA (grade 2×4) ══ */
+/* ══ RENDERIZAR MAPA ══ */
 function renderMap(){
   const trail=document.getElementById('worldTrail');
   trail.innerHTML='';
   const diffLabel=['','🟢','🟡','🔴'];
 
-  // Descobrir qual é o mundo atual (último concluído + 1) e o próximo
   const doneIds = new Set(Object.keys(S.done).map(Number));
-  // "Atual" = o menor id ainda não concluído e desbloqueado
   let currentId = null;
   let nextId = null;
   for(let i=0;i<WORLDS.length;i++){
@@ -918,7 +901,6 @@ function renderMap(){
       <div class="node-diff">${diffLabel[w.diff]||''}</div>
       ${extraHTML}
     `;
-    // Clique só em desbloqueados (done ou current ou next quando next não é locked)
     if(!locked || isCurrent) node.onclick = (e)=>{ if(e.target.classList.contains('node-play-btn')) return; openWorld(w.id); };
     trail.appendChild(node);
   });
@@ -932,7 +914,6 @@ function renderMap(){
   document.getElementById('mapProgFill').style.width=pct+'%';
 }
 
-/* openWorld recebe w.id — busca pelo campo id, não pelo índice */
 function openWorld(wid){
   const w=WORLDS.find(x=>x.id===wid);
   if(!w) return;
@@ -1073,7 +1054,6 @@ function endWorld(won){
   if(pct>=90)stars=3; else if(pct>=60)stars=2; else if(pct>=30)stars=1;
 
   if(won){
-    // Sempre salva como concluído (mín 1) para desbloquear o próximo
     const prev=S.done[w.id]||0;
     S.done[w.id]=Math.max(stars,1,prev);
   }
@@ -1101,7 +1081,7 @@ function endWorld(won){
     setTimeout(()=>{
       document.getElementById('victStats').innerHTML=`
         <div class="stat-row"><span class="stat-label">⭐ Total de estrelas</span><span class="stat-val">${S.score}</span></div>
-        <div class="stat-row"><span class="stat-label">🌍 Mundos completos</span><span class="stat-val">${WORLDS.length}</span></div>
+        <div class="stat-row"><span class="stat-label">🌍 Mundos antigos completos</span><span class="stat-val">${WORLDS.length}</span></div>
       `;
       goScreen('screen-victory');
       confetti();
